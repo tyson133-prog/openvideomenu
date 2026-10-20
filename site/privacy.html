@@ -33,8 +33,8 @@
     <div class="wrap">
       <p class="eyebrow">Privacy</p>
       <h1>Privacy policy</h1>
-      <p class="lead">Short version: nothing is collected. The apps talk to your own media server, and the website has no cookies, analytics or trackers.</p>
-      <p class="small muted">Effective October 11, 2026</p>
+      <p class="lead">Short version: the apps talk to your own media server, and nothing comes to us, except what our demo server sees when you choose Try the demo. The website has no cookies, analytics or trackers.</p>
+      <p class="small muted">Effective October 20, 2026</p>
     </div>
   </section>
 
@@ -44,7 +44,7 @@
       <p>The ovmplayer apps are made by Tyson Treasure. They play films, shows and their menus from a media server that you run or have been invited to.</p>
       <h3>What the apps don't do</h3>
       <ul>
-        <li>They collect no personal information and send nothing to us. We run no servers the apps talk to.</li>
+        <li>With your own Plex or Jellyfin server, they send nothing to us. The one server of ours they talk to is the demo server, and only when you choose <strong>Try the demo</strong> (see below).</li>
         <li>They contain no advertising, analytics, crash reporting or tracking of any kind.</li>
         <li>They don't sell or share data, because they have none to share.</li>
       </ul>
@@ -60,6 +60,18 @@
         <li><strong>plex.tv</strong> (Plex only): to sign in with a code and to find your Plex servers. Plex's own privacy policy applies to your Plex account.</li>
         <li><strong>Your local network:</strong> the apps look for menu servers and Jellyfin servers on your home network, using DNS-SD (mDNS) and Jellyfin's own discovery broadcast. These messages stay on your network.</li>
       </ul>
+      <h3 id="demo">Try the demo</h3>
+      <p><strong>Try the demo</strong> signs in to our demo server, demo.openvideomenu.org, a Jellyfin server we run with example titles, on a shared account (<code>demo</code>) that every visitor uses. Like any Jellyfin server, it receives:</p>
+      <ul>
+        <li>your IP address and the requests the app makes, in the web server's log, kept for 14 days;</li>
+        <li>the app's install ID (a random number the app made, not tied to you) and your device's model name, in Jellyfin's log (kept for 3 days) and its list of devices;</li>
+        <li>what you play on the demo and where you stop, in Jellyfin's activity log (kept for 30 days) and as the shared account's resume points.</li>
+      </ul>
+      <p>We use this only to run the demo and keep it working. We don't share or sell it, and the connection is encrypted (HTTPS). You don't have to use the demo to use the apps.</p>
+
+      <h3 id="delete-data">Deleting your data</h3>
+      <p>Nothing about you is kept by us unless you used Try the demo, and most of that is deleted on its own (see above). To have the rest removed sooner, email <a href="mailto:tyson@openvideomenu.org?subject=Delete%20my%20demo%20data">tyson@openvideomenu.org</a> with the approximate time you used the demo; we'll delete what the demo server holds from that time within 30 days. Data on your own Plex or Jellyfin server is yours to manage there, and signing out of an app removes its sign-in from your device.</p>
+
       <h3>Permissions</h3>
       <p>On Android the apps use network access (to reach your server), local network access, and permission to receive multicast (to find servers on your network). They don't use your location, microphone, camera, contacts or files outside the app.</p>
 
@@ -71,7 +83,7 @@
       <p class="small muted">The site is hosted on Amazon Lightsail (Amazon Web Services). Its web server keeps these logs for 14 days.</p>
 
       <h2>Children</h2>
-      <p>The apps and site are not directed at children and collect no information from anyone.</p>
+      <p>The apps and site are not directed at children.</p>
 
       <h2>Changes</h2>
       <p>If this policy changes, the new version will be posted here with its effective date. Changes that affect the apps will also be noted in their release notes.</p>
