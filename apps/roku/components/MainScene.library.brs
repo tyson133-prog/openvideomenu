@@ -393,51 +393,19 @@ function manifestsOfShow(key as string) as object
 end function
 
 ' Which season, disc and side a menu is, e.g. "Season 5 · Disc 2 · Side A" ("" when it doesn't say).
-' Discs are "Disc" for menus from a DVD or Blu-ray, "Volume" otherwise.
 function placeOf(entry as object) as string
-    t = entry["title"]
-    if t = invalid then return ""
-    parts = []
-    if t["season"] <> invalid
-        if t["season"] = 0 then parts.push("Specials") else parts.push("Season " + t["season"].ToStr())
-    end if
-    if t["volume"] <> invalid
-        word = "Volume "
-        src = entry["source"]
-        if src <> invalid
-            kind = msOr(src["kind"], "")
-            if kind = "dvd" or kind = "bluray" then word = "Disc "
-        end if
-        parts.push(word + t["volume"].ToStr())
-    end if
-    if t["side"] <> invalid and t["side"] <> ""
-        parts.push("Side " + t["side"])
-    end if
-    return joinDots(parts)
+    return msPlaceOf(entry)
 end function
 
 ' A menu's name with its season, disc and side, for headings: "All in the Family — Season 5 · Disc 2 · Side A".
 function menuName(entry as object) as string
-    name = msOr(entry["title"]["name"], "Menu")
-    place = placeOf(entry)
-    if place = "" then return name
-    return name + " — " + place
+    return msMenuName(entry)
 end function
 
 ' Menus by name, then season, then disc, then side (spec §3.1); otherwise in the server's order.
 sub sortCatalog()
-    for i = 0 to m.catalog.Count() - 1
-        e = m.catalog[i]
-        t = e["title"]
-        e["sortKey"] = LCase(msOr(t["name"], "")) + Chr(1) + sortNumber(t["season"]) + Chr(1) + sortNumber(t["volume"]) + Chr(1) + LCase(msOr(t["side"], "")) + Chr(1) + Right("00000" + i.ToStr(), 6)
-    end for
-    m.catalog.SortBy("sortKey")
+    msSortCatalog(m.catalog)
 end sub
-
-function sortNumber(n as dynamic) as string
-    if n = invalid then return ""
-    return Right("0000" + n.ToStr(), 5)
-end function
 
 ' --- reading Plex or Jellyfin items -------------------------------------------------------------
 

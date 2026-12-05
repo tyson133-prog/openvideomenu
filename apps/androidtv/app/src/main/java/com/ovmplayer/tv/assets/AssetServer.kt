@@ -63,21 +63,26 @@ val CatalogEntry.place: String
     get() {
         val season = title?.season?.let { if (it == 0) "Specials" else "Season $it" }
         val volume = title?.volume?.let { if (source?.kind == "dvd" || source?.kind == "bluray") "Disc $it" else "Volume $it" }
-        val side = title?.side?.takeIf { it.isNotBlank() }?.let { "Side $it" }
+        val side = title?.side?.trim()?.takeIf { it.isNotEmpty() }?.let { "Side $it" }
         return listOfNotNull(season, volume, side).joinToString(" · ")
     }
 
 /** A menu's name with its season, disc and side, for headings: "All in the Family — Season 5 · Disc 2 · Side A". */
-fun CatalogEntry.menuName(fallback: String = "Menu"): String {
-    val name = title?.name ?: fallback
-    return if (place.isEmpty()) name else "$name — $place"
-}
+fun CatalogEntry.menuName(fallback: String = "Menu"): String = headingWith(title?.name ?: fallback)
+
+/** Combine a display title (e.g. a media server's movie title) with this menu's place, when present. */
+fun CatalogEntry.headingWith(displayTitle: String): String =
+    if (place.isEmpty()) displayTitle else "$displayTitle — $place"
+
+/** Subtitle for a movie tile: year and menu place (e.g. "1995 · Side A"), omitting whichever is absent. */
+fun movieSubtitle(year: Int?, menu: CatalogEntry?): String =
+    listOfNotNull(year?.toString(), menu?.place?.ifEmpty { null }).joinToString(" · ")
 
 /** Menus by name, then season, then disc, then side (spec §3.1), then where they sit. */
 val MenuOrder: Comparator<CatalogEntry> = compareBy<CatalogEntry> { (it.title?.name ?: it.path).lowercase() }
     .thenBy(nullsFirst()) { it.title?.season }
     .thenBy(nullsFirst()) { it.title?.volume }
-    .thenBy(nullsFirst()) { it.title?.side?.lowercase() }
+    .thenBy(nullsFirst()) { it.title?.side?.trim()?.lowercase()?.ifEmpty { null } }
     .thenBy { it.path.lowercase() }
 
 @Serializable

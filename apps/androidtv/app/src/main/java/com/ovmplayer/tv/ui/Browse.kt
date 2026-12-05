@@ -57,6 +57,7 @@ import com.ovmplayer.tv.BrowseTab
 import com.ovmplayer.tv.ShowState
 import com.ovmplayer.tv.Tile
 import com.ovmplayer.tv.TileRow
+import com.ovmplayer.tv.assets.movieSubtitle
 import com.ovmplayer.tv.assets.place
 
 private val Gold = Color(0xFFFFCF6A)
@@ -172,7 +173,7 @@ fun TileCard(vm: AppViewModel, tile: Tile, modifier: Modifier = Modifier) {
             Quad(
                 if (isEpisode) i.showTitle ?: i.title else i.title,
                 if (isEpisode) "S${i.seasonNumber ?: 0} · E${i.episodeNumber ?: 0}  ${i.title}"
-                else listOfNotNull(i.year?.toString(), tile.menu?.place?.ifEmpty { null }).joinToString(" · "),
+                else movieSubtitle(i.year, tile.menu),
                 if (isEpisode) i.showImage ?: i.image else i.image,
                 tile.menu != null,
             )

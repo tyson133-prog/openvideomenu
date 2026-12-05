@@ -327,4 +327,29 @@ public sealed class LibraryTests : IDisposable
     {
         Assert.Equal((season, volume, side), Place.FromPath(path));
     }
+
+    [Fact]
+    public void Title_side_round_trips_and_validates()
+    {
+        var json = """
+            {
+              "format": "openvideomenu", "version": "1.0",
+              "title": { "name": "The West Wing", "year": 1999, "season": 1, "volume": 1, "side": "A" },
+              "media": { "e1": { "ref": "S01E01.mkv", "kind": "episode" } },
+              "fallback": [{ "label": "Episodes", "items": [{ "label": "Pilot", "action": { "type": "play", "media": "e1" } }] }]
+            }
+            """;
+        var ok = Manifest.Parse(json);
+        Assert.True(ok.Ok, string.Join("\n", ok.Errors));
+        Assert.Equal("A", ok.Manifest!.Title.Side);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(json), JsonNode.Parse(ok.Manifest.ToJson())));
+
+        var empty = Manifest.Parse(json.Replace("\"side\": \"A\"", "\"side\": \"\""));
+        Assert.False(empty.Ok);
+        Assert.Contains(empty.Errors, e => e.Path == "/title/side");
+
+        var number = Manifest.Parse(json.Replace("\"side\": \"A\"", "\"side\": 1"));
+        Assert.False(number.Ok);
+        Assert.Contains(number.Errors, e => e.Path == "/title/side");
+    }
 }

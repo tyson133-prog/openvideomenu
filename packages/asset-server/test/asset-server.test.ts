@@ -519,3 +519,74 @@ describe("Bundles", () => {
     expect(JSON.parse(readFileSync(at("out/Movie (2020).openvideomenu.json"), "utf8")).title.name).toBe("Movie");
   });
 });
+
+describe("double-sided discs (title.side) in /v1/index", () => {
+  let dir: string;
+  let server: ReturnType<typeof createAssetServer>;
+  let base: string;
+
+  const put = (rel: string, body: string) => {
+    const file = join(dir, rel);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, body);
+  };
+
+  beforeAll(async () => {
+    dir = mkdtempSync(join(tmpdir(), "ovm-side-"));
+    const minimal = (title: Record<string, unknown>, ref: string) =>
+      JSON.stringify({
+        format: "openvideomenu",
+        version: "1.0",
+        title,
+        source: { kind: "dvd" },
+        media: { feature: { ref, kind: "feature" } },
+        fallback: [{ label: "Play", items: [{ label: "Play", action: { type: "play", media: "feature" } }] }],
+      });
+
+    // 1. Explicit title.side in manifest (and must not be overwritten by conflicting path).
+    put("TV/The West Wing/Season 01/The West Wing (1999) - Season 01 - Disc 1 - Side B.openvideomenu.json", minimal({ name: "The West Wing", year: 1999, season: 1, volume: 1, side: "A" }, "S01E01.mkv"));
+    // 2. Legacy manifest without season/volume/side: filled from path.
+    put("TV/The West Wing/Season 01/The West Wing (1999) - Season 01 - Disc 2 - Side B.openvideomenu.json", minimal({ name: "The West Wing", year: 1999 }, "S01E05.mkv"));
+    // 3. Double-sided single-disc movie without side in manifest: filled from path.
+    put("Movies/Heat (1995)/Heat (1995) - Side A.openvideomenu.json", minimal({ name: "Heat", year: 1995 }, "Heat (1995).mkv"));
+    // 4. Title containing the word "Side": must not get a false-positive side.
+    put("Movies/West Side Story (1961)/West Side Story (1961).openvideomenu.json", minimal({ name: "West Side Story", year: 1961 }, "West Side Story (1961).mkv"));
+
+    server = createAssetServer({ catalog: new Catalog([dir]), auth: new NoAuth(), allowRemote: false });
+    await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+
+  afterAll(() => {
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("preserves explicit side and fills missing side from path without false positives", async () => {
+    const index = (await (await fetch(`${base}/v1/index`)).json()) as {
+      manifests: { path: string; valid: boolean; title: { name: string; season?: number; volume?: number; side?: string } }[];
+    };
+    const byPath = new Map(index.manifests.map((m) => [m.path, m]));
+    expect(byPath.get("TV/The West Wing/Season 01/The West Wing (1999) - Season 01 - Disc 1 - Side B.openvideomenu.json")?.title).toMatchObject({
+      name: "The West Wing",
+      season: 1,
+      volume: 1,
+      side: "A",
+    });
+    expect(byPath.get("TV/The West Wing/Season 01/The West Wing (1999) - Season 01 - Disc 2 - Side B.openvideomenu.json")?.title).toMatchObject({
+      name: "The West Wing",
+      season: 1,
+      volume: 2,
+      side: "B",
+    });
+    expect(byPath.get("Movies/Heat (1995)/Heat (1995) - Side A.openvideomenu.json")?.title).toEqual({
+      name: "Heat",
+      year: 1995,
+      side: "A",
+    });
+    expect(byPath.get("Movies/West Side Story (1961)/West Side Story (1961).openvideomenu.json")?.title).toEqual({
+      name: "West Side Story",
+      year: 1961,
+    });
+  });
+});

@@ -28,8 +28,8 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
 import com.ovmplayer.tv.assets.discoverAssetServers
+import com.ovmplayer.tv.assets.headingWith
 import com.ovmplayer.tv.assets.menuName
-import com.ovmplayer.tv.assets.place
 import com.ovmplayer.tv.jellyfin.FoundJellyfin
 import com.ovmplayer.tv.jellyfin.JellyfinAccount
 import com.ovmplayer.tv.jellyfin.JfAuthResult
@@ -727,8 +727,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             android.util.Log.d("ovmplayer", "open ${movie.id} -> ${full.id}; files=${files.map { it.first }}")
             android.util.Log.d("ovmplayer", "manifest media=${entry.media.map { it.id + "=" + it.path }}; resolved=${media.mapValues { it.value.item.id + ":" + it.value.file.path }}")
         }
-        val heading = if (entry.place.isEmpty()) full.title else "${full.title} — ${entry.place}"
-        openAsking(heading, entry, media, film = full, angles = MenuMatcher.resolveAngles(entry, files))
+        openAsking(entry.headingWith(full.title), entry, media, film = full, angles = MenuMatcher.resolveAngles(entry, files))
     }
 
     /**

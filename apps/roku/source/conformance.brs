@@ -36,7 +36,81 @@ sub msRunConformance()
             end if
         end if
     end for
+    extra = msRunPlayerFeatureTests()
+    passed = passed + extra.passed
+    failed = failed + extra.failed
     print "MSCONF DONE passed=" + passed.ToStr() + " failed=" + failed.ToStr() + " skipped=" + skipped.ToStr()
+end sub
+
+' Automated tests for Roku player features (title.side place formatting, menu headings, catalog sorting,
+' and multi-side movie matching). Runs on the TV as part of --conformance.
+function msRunPlayerFeatureTests() as object
+    counts = { passed: 0, failed: 0 }
+
+    ' 1. placeOf formatting
+    placeCases = [
+        { name: "player:place-tv-dvd-side", entry: { title: { name: "The West Wing", season: 1, volume: 1, side: "A" }, source: { kind: "dvd" } }, want: "Season 1 · Disc 1 · Side A" },
+        { name: "player:place-specials-bluray-side", entry: { title: { name: "Show", season: 0, volume: 1, side: "B" }, source: { kind: "bluray" } }, want: "Specials · Disc 1 · Side B" },
+        { name: "player:place-movie-side-only", entry: { title: { name: "Heat", side: "A" }, source: { kind: "dvd" } }, want: "Side A" },
+        { name: "player:place-authored-volume-side", entry: { title: { name: "Film", volume: 2, side: "1" }, source: { kind: "authored" } }, want: "Volume 2 · Side 1" },
+        { name: "player:place-blank-side-ignored", entry: { title: { name: "Heat", side: "   " }, source: { kind: "dvd" } }, want: "" },
+        { name: "player:place-none", entry: { title: { name: "Heat" }, source: { kind: "dvd" } }, want: "" },
+    ]
+    for each tc in placeCases
+        got = msPlaceOf(tc.entry)
+        msRecordCheck(counts, tc.name, got = tc.want, "got " + msShow(got) + ", expected " + msShow(tc.want))
+    end for
+
+    ' 2. menuName headings
+    nameCases = [
+        { name: "player:menuName-tv-side", entry: { title: { name: "The West Wing", season: 1, volume: 1, side: "B" }, source: { kind: "dvd" } }, want: "The West Wing — Season 1 · Disc 1 · Side B" },
+        { name: "player:menuName-movie-side", entry: { title: { name: "Heat", side: "A" }, source: { kind: "dvd" } }, want: "Heat — Side A" },
+        { name: "player:menuName-plain", entry: { title: { name: "Heat" }, source: { kind: "dvd" } }, want: "Heat" },
+    ]
+    for each tc in nameCases
+        got = msMenuName(tc.entry)
+        msRecordCheck(counts, tc.name, got = tc.want, "got " + msShow(got) + ", expected " + msShow(tc.want))
+    end for
+
+    ' 3. sortCatalog order: name -> season -> volume -> side (case-insensitive, nulls first)
+    catalog = [
+        { id: "ww-s1d1b", title: { name: "The West Wing", season: 1, volume: 1, side: "B" } },
+        { id: "ww-s1d2a", title: { name: "The West Wing", season: 1, volume: 2, side: "A" } },
+        { id: "ww-s1d1a", title: { name: "The West Wing", season: 1, volume: 1, side: "a" } },
+        { id: "ww-s1d1", title: { name: "The West Wing", season: 1, volume: 1 } },
+        { id: "ww-s0d1a", title: { name: "The West Wing", season: 0, volume: 1, side: "A" } },
+        { id: "heat-2", title: { name: "Heat", side: "2" } },
+        { id: "heat-1", title: { name: "Heat", side: "1" } },
+        { id: "heat-b", title: { name: "Heat", side: "B" } },
+        { id: "heat-a", title: { name: "Heat", side: "A" } },
+    ]
+    msSortCatalog(catalog)
+    gotOrder = []
+    for each e in catalog
+        gotOrder.push(e.id)
+    end for
+    wantOrder = ["heat-1", "heat-2", "heat-a", "heat-b", "ww-s0d1a", "ww-s1d1", "ww-s1d1a", "ww-s1d1b", "ww-s1d2a"]
+    msRecordCheck(counts, "player:sortCatalog-season-volume-side", msDeepEqual(gotOrder, wantOrder), "got " + msShow(gotOrder) + ", expected " + msShow(wantOrder))
+
+    ' 4. matcher finds both sides of a double-sided movie
+    entries = [
+        { id: "heat-a", valid: true, hasMenus: true, title: { name: "Heat", side: "A" }, media: [{ id: "feature", path: "Heat (1995)/Heat (1995).mkv" }] },
+        { id: "heat-b", valid: true, hasMenus: true, title: { name: "Heat", side: "B" }, media: [{ id: "feature", path: "Heat (1995)/Heat (1995).mkv" }] },
+    ]
+    matched = msManifestsFor("/movies/Heat (1995)/Heat (1995).mkv", entries)
+    msRecordCheck(counts, "player:matcher-double-sided-movie", matched.Count() = 2, "expected 2 matches, got " + matched.Count().ToStr())
+
+    return counts
+end function
+
+sub msRecordCheck(counts as object, name as string, ok as boolean, detail as string)
+    if ok
+        print "MSCONF PASS " + name
+        counts.passed = counts.passed + 1
+    else
+        print "MSCONF FAIL " + name + " " + detail
+        counts.failed = counts.failed + 1
+    end if
 end sub
 
 ' "" when every step matches, else a description of the first mismatch.
