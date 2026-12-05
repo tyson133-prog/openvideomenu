@@ -20,7 +20,7 @@ export interface ValidationResult {
 
 const KNOWN_KEYS: Record<string, readonly string[]> = {
   manifest: ["format", "version", "title", "source", "media", "menus", "rootMenu", "firstPlay", "fallback", "vars", "actions", "resumePoint", "keys", "counters", "level", "cuePlayback", "$schema"],
-  title: ["name", "year", "season", "volume", "ids"],
+  title: ["name", "year", "season", "volume", "side", "ids"],
   source: ["kind", "generator"],
   media: ["ref", "segments", "label", "kind", "duration", "chapters", "angles", "angleTracks", "cues", "keys", "prohibits", "prohibitsAt", "holds", "number"],
   prohibitWindow: ["from", "to", "ops"],
@@ -363,6 +363,8 @@ class Validator {
       this.error("/title/season", "Must be an integer, 0 or more.");
     if (value.volume !== undefined && !(Number.isInteger(value.volume) && (value.volume as number) >= 1))
       this.error("/title/volume", "Must be an integer, 1 or more.");
+    if (value.side !== undefined && !isNonEmptyString(value.side))
+      this.error("/title/side", "Must be a non-empty string.");
     if (value.ids !== undefined) {
       if (!isObject(value.ids)) this.error("/title/ids", "Must be an object of strings.");
       else

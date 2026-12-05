@@ -1,0 +1,15 @@
+{
+  "description": "A title's side (spec §3.1) tells apart menus from a double-sided disc, alongside season and volume or on its own.",
+  "level": 0,
+  "valid": true,
+  "manifest": {
+    "format": "openvideomenu",
+    "version": "1.0",
+    "title": { "name": "Example Show", "year": 1999, "season": 1, "volume": 1, "side": "A" },
+    "media": { "e1": { "ref": "Example Show - S01E01.mp4", "kind": "episode" } },
+    "fallback": [
+      { "label": "Episodes", "items": [{ "label": "Episode 1", "action": { "type": "play", "media": "e1" } }] }
+    ]
+  },
+  "steps": [{ "event": { "type": "start" }, "expect": { "mode": "fallback" } }]
+}

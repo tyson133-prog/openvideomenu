@@ -306,17 +306,25 @@ public sealed class LibraryTests : IDisposable
     }
 
     [Theory]
-    [InlineData("TV/All in the Family/Season 05/All in the Family (1971) - Season 05 - Disc 2.ovmz", 5, 2)]
-    [InlineData("Show/Season 05/Disc 2/Disc 2.ovmz", 5, 2)]
-    [InlineData("Show/Season 1/Show.openvideomenu.json", 1, null)]
-    [InlineData("Show/Specials/Show - Disk 1.ovmz", 0, 1)]
-    [InlineData("Show/Show S03D4.ovmz", 3, 4)]
-    [InlineData("Show/Season 01/Season 02 extras/Disc 3/menu Disc 4.ovmz", 2, 4)]
-    [InlineData("Movies/Heat (1995)/Disc 2/Heat (1995).ovmz", null, 2)]
-    [InlineData("Movies/Season of the Witch (2011)/Season of the Witch (2011).ovmz", null, null)]
-    [InlineData("Movies/Disclosure (1994)/Disclosure (1994).ovmz", null, null)]
-    public void A_menus_season_and_volume_come_from_its_path_like_the_typescript_server(string path, int? season, int? volume)
+    [InlineData("TV/All in the Family/Season 05/All in the Family (1971) - Season 05 - Disc 2.ovmz", 5, 2, null)]
+    [InlineData("TV/The West Wing/Season 01/The West Wing (1999) - Season 01 - Disc 1 - Side A.ovmz", 1, 1, "A")]
+    [InlineData("TV/The West Wing/Season 01/The West Wing (1999) - Season 01 - Disc 1 - Side B.ovmz", 1, 1, "B")]
+    [InlineData("Show/Season 01/Disc 1/Side 2/Side 2.ovmz", 1, 1, "2")]
+    [InlineData("Show/Season 05/Disc 2/Disc 2.ovmz", 5, 2, null)]
+    [InlineData("Show/Season 1/Show.openvideomenu.json", 1, null, null)]
+    [InlineData("Show/Specials/Show - Disk 1.ovmz", 0, 1, null)]
+    [InlineData("Show/Show S03D4.ovmz", 3, 4, null)]
+    [InlineData("Show/Season 01/Season 02 extras/Disc 3/Side A/menu Disc 4 - Side B.ovmz", 2, 4, "B")]
+    [InlineData("Movies/Heat (1995)/Heat (1995) - Side A.ovmz", null, null, "A")]
+    [InlineData("Movies/Heat (1995)/Heat (1995) - Disc 2 - side b.ovmz", null, 2, "B")]
+    [InlineData("Movies/Heat (1995)/Disc 2/Heat (1995).ovmz", null, 2, null)]
+    [InlineData("Movies/West Side Story (1961)/West Side Story (1961).ovmz", null, null, null)]
+    [InlineData("Movies/The Blind Side (2009)/The Blind Side (2009).ovmz", null, null, null)]
+    [InlineData("Movies/Side Effects (2013)/Side Effects (2013).ovmz", null, null, null)]
+    [InlineData("Movies/Season of the Witch (2011)/Season of the Witch (2011).ovmz", null, null, null)]
+    [InlineData("Movies/Disclosure (1994)/Disclosure (1994).ovmz", null, null, null)]
+    public void A_menus_season_volume_and_side_come_from_its_path_like_the_typescript_server(string path, int? season, int? volume, string? side)
     {
-        Assert.Equal((season, volume), Place.FromPath(path));
+        Assert.Equal((season, volume, side), Place.FromPath(path));
     }
 }

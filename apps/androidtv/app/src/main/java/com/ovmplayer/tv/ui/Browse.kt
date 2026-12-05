@@ -171,7 +171,8 @@ fun TileCard(vm: AppViewModel, tile: Tile, modifier: Modifier = Modifier) {
             val isEpisode = i.type == com.ovmplayer.tv.media.ItemType.EPISODE
             Quad(
                 if (isEpisode) i.showTitle ?: i.title else i.title,
-                if (isEpisode) "S${i.seasonNumber ?: 0} · E${i.episodeNumber ?: 0}  ${i.title}" else i.year?.toString() ?: "",
+                if (isEpisode) "S${i.seasonNumber ?: 0} · E${i.episodeNumber ?: 0}  ${i.title}"
+                else listOfNotNull(i.year?.toString(), tile.menu?.place?.ifEmpty { null }).joinToString(" · "),
                 if (isEpisode) i.showImage ?: i.image else i.image,
                 tile.menu != null,
             )

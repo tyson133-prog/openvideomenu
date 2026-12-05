@@ -220,6 +220,7 @@ public sealed class MenuManifestBuilder
                 Year = _options.Year,
                 Season = _options.Season,
                 Volume = _options.Volume,
+                Side = string.IsNullOrWhiteSpace(_options.Side) ? null : _options.Side.Trim(),
                 Ids = _options.Ids is { Count: > 0 } ids ? new Dictionary<string, string>(ids) : null,
             },
             Source = new Source { Kind = "dvd", Generator = _options.Generator },

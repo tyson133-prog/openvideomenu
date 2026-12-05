@@ -169,4 +169,31 @@ public class SyntheticDiscTests
             if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
         }
     }
+
+    [Fact]
+    public void Writes_title_season_volume_and_side_from_options()
+    {
+        using var disc = SyntheticDisc.Open();
+        var set = DvdMedia.OneFilePerTitle(disc, t => $"Title {t}.mkv");
+        var manifest = new MenuManifestBuilder(disc, null, set.Media, set.Index, new DvdManifestOptions
+        {
+            Title = "The West Wing",
+            Year = 1999,
+            Season = 1,
+            Volume = 1,
+            Side = " A ",
+        }).Build();
+        Assert.True(manifest.Validate().Ok);
+        Assert.Equal(1, manifest.Title.Season);
+        Assert.Equal(1, manifest.Title.Volume);
+        Assert.Equal("A", manifest.Title.Side);
+
+        var blankSide = new MenuManifestBuilder(disc, null, set.Media, set.Index, new DvdManifestOptions
+        {
+            Title = "Heat",
+            Side = "   ",
+        }).Build();
+        Assert.True(blankSide.Validate().Ok);
+        Assert.Null(blankSide.Title.Side);
+    }
 }

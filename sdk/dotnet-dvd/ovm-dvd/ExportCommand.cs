@@ -42,6 +42,7 @@ internal static class ExportCommand
             Title = Program.Option(args, "--title") ?? disc.VolumeLabel,
             Season = Number(args, "--season", 0),
             Volume = Number(args, "--volume", 1),
+            Side = NonEmpty(args, "--side"),
             Generator = "ovm-dvd",
             TrackChoices = !args.Contains("--no-tracks"),
             Transitions = true,
@@ -65,6 +66,13 @@ internal static class ExportCommand
     {
         if (Program.Option(args, name) is not { } text) return null;
         return int.TryParse(text, out var n) && n >= min ? n : throw new ArgumentException($"{name} needs a whole number, {min} or more; got \"{text}\".");
+    }
+
+    private static string? NonEmpty(string[] args, string name)
+    {
+        if (Program.Option(args, name) is not { } text) return null;
+        var trimmed = text.Trim();
+        return trimmed.Length > 0 ? trimmed : throw new ArgumentException($"{name} must not be empty.");
     }
 
     private static string? FindOnPath(string tool)

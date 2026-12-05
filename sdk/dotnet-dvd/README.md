@@ -42,11 +42,11 @@ exists wins:
 ovm-dvd export Heat.iso "Heat (1995).ovmz" --file "1=Heat (1995).mkv" --files "Featurettes/Title {n}.mkv" --files "Other/Title {n}.mkv"
 ```
 
-For a series, `--season` and `--volume` say which season and which of its discs the menu is (`title.season`,
-`title.volume`), so players can tell a season's discs apart:
+For a series or a double-sided disc, `--season`, `--volume` and `--side` say which season, disc and side the
+menu is (`title.season`, `title.volume`, `title.side`), so players can tell them apart:
 
 ```
-ovm-dvd export S5D2.iso "Season 05/Example Show - Season 05 - Disc 2.ovmz" --title "Example Show" --season 5 --volume 2 --files "Title {n}.mkv"
+ovm-dvd export S5D2A.iso "Season 05/Example Show - Season 05 - Disc 2 - Side A.ovmz" --title "Example Show" --season 5 --volume 2 --side A --files "Title {n}.mkv"
 ```
 
 ## The layers

@@ -1,0 +1,15 @@
+{
+  "description": "A title's side must be a non-empty string.",
+  "level": 0,
+  "valid": false,
+  "errors": ["/title/side"],
+  "manifest": {
+    "format": "openvideomenu",
+    "version": "1.0",
+    "title": { "name": "Example Show", "season": 1, "volume": 1, "side": "" },
+    "media": { "e1": { "ref": "Example Show - S01E01.mp4", "kind": "episode" } },
+    "fallback": [
+      { "label": "Episodes", "items": [{ "label": "Episode 1", "action": { "type": "play", "media": "e1" } }] }
+    ]
+  }
+}

@@ -48,7 +48,7 @@ The machine-readable schema is [`schema/manifest.schema.json`](schema/manifest.s
 |---|---|---|
 | `format` | yes | Always `"openvideomenu"`. |
 | `version` | yes | `"MAJOR.MINOR"`. This document is `1.0`. Readers of 1.x MUST also read `0.x` manifests, the draft this version grew from, as 1.0. |
-| `title` | yes | `{ name, year?, ids?, season?, volume? }`. `ids` holds strings such as `imdb`, `tmdb` or `tvdb`. See [§3.1](#31-season-and-volume). |
+| `title` | yes | `{ name, year?, ids?, season?, volume?, side? }`. `ids` holds strings such as `imdb`, `tmdb` or `tvdb`. See [§3.1](#31-season-volume-and-side). |
 | `source` | no | `{ kind, generator? }`. `kind` is e.g. `"dvd"`, `"authored"` or `"generated"`. |
 | `media` | yes | Map of media id → [media](#4-media). At least one entry. |
 | `menus` | no | Map of menu id → [menu](#5-menus). |
@@ -64,22 +64,26 @@ The machine-readable schema is [`schema/manifest.schema.json`](schema/manifest.s
 | `fallback` | **yes** | [Fallback list](#8-fallback-list-level-0) for players without menu support. |
 | `x-*` | no | Vendor extensions (§9). |
 
-### 3.1 Season and volume
+### 3.1 Season, volume and side
 
-A series or a long film often comes as several menus with the same `title.name`: one per season, or
-several per season. Two optional integers in `title` tell them apart:
+A series, a long film or a double-sided disc often comes as several menus with the same `title.name`:
+one per season, several per season, or one per side of a disc. Three optional fields in `title` tell
+them apart:
 
-- `season` (0 or more): the season of a series the menu belongs to; `0` is specials.
-- `volume` (1 or more): which one of a set of menus for the same title and season it is, e.g. the second
-  disc of a season, or the second part of a film.
+- `season` (integer, 0 or more): the season of a series the menu belongs to; `0` is specials.
+- `volume` (integer, 1 or more): which one of a set of menus for the same title and season it is, e.g.
+  the second disc of a season, or the second part of a film.
+- `side` (non-empty string): which side of a double-sided disc the menu is on, e.g. `"A"`, `"B"`, `"1"`
+  or `"2"`. May be used with `season` and `volume`, or on its own for a single-disc title.
 
 ```json
-"title": { "name": "Example Show", "year": 1971, "season": 5, "volume": 2 }
+"title": { "name": "Example Show", "year": 1971, "season": 5, "volume": 2, "side": "A" }
 ```
 
 Players SHOULD show them with the name wherever a viewer chooses or opens a menu (e.g.
-"Season 5 · Disc 2") and SHOULD order menus with the same name by `season`, then `volume`. A player MAY
-word `volume` to suit `source.kind`, e.g. "Disc" for `"dvd"` or `"bluray"`, otherwise "Volume".
+"Season 5 · Disc 2 · Side A", or "Side A" on its own) and SHOULD order menus with the same name by
+`season`, then `volume`, then `side`. A player MAY word `volume` to suit `source.kind`, e.g. "Disc"
+for `"dvd"` or `"bluray"`, otherwise "Volume".
 
 ## 4. Media
 

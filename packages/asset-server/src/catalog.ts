@@ -38,8 +38,8 @@ export interface CatalogEntry {
   /** Problems that don't stop the menu working everywhere: missing menu art, MP4s without faststart. */
   warnings?: string[];
   version?: string;
-  /** The manifest's title; season and volume come from the path when the manifest has none (spec §3.1). */
-  title?: { name: string; year?: number; season?: number; volume?: number; ids?: Record<string, string | undefined> };
+  /** The manifest's title; season, volume and side come from the path when the manifest has none (spec §3.1). */
+  title?: { name: string; year?: number; season?: number; volume?: number; side?: string; ids?: Record<string, string | undefined> };
   source?: { kind: string; generator?: string };
   hasMenus: boolean;
   media: CatalogMedia[];

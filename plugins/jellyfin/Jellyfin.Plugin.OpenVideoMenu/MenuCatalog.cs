@@ -399,13 +399,14 @@ public sealed class MenuCatalog
         }
     }
 
-    /// <summary>The manifest's title, with season and volume from its path where it has none (spec §3.1).</summary>
+    /// <summary>The manifest's title, with season, volume and side from its path where it has none (spec §3.1).</summary>
     private static JsonElement TitleWithPlace(JsonElement title, string path)
     {
         var hasSeason = title.TryGetProperty("season", out _);
         var hasVolume = title.TryGetProperty("volume", out _);
-        var (season, volume) = Place.FromPath(path);
-        if ((hasSeason || season is null) && (hasVolume || volume is null))
+        var hasSide = title.TryGetProperty("side", out _);
+        var (season, volume, side) = Place.FromPath(path);
+        if ((hasSeason || season is null) && (hasVolume || volume is null) && (hasSide || side is null))
         {
             return title.Clone();
         }
@@ -419,6 +420,11 @@ public sealed class MenuCatalog
         if (!hasVolume && volume is { } v)
         {
             o["volume"] = v;
+        }
+
+        if (!hasSide && side is not null)
+        {
+            o["side"] = side;
         }
 
         return JsonSerializer.SerializeToElement(o);

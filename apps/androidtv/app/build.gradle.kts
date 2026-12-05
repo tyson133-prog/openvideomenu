@@ -20,7 +20,7 @@ android {
         targetSdk = (project.findProperty("targetSdkOverride") as String?)?.toInt() ?: 36
         // Release builds set these from the tag (-PversionCode=… -PversionName=…).
         versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 1
-        versionName = project.findProperty("versionName") as String? ?: "1.0.1"
+        versionName = project.findProperty("versionName") as String? ?: "1.0.2"
         // -PforceTranscode=true: every title asks the server for a transcode, for testing it on a TV that
         // decodes everything.
         buildConfigField("boolean", "FORCE_TRANSCODE", (project.findProperty("forceTranscode") as String? ?: "false"))

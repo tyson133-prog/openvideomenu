@@ -85,6 +85,8 @@ export interface Title {
   season?: number;
   /** Which one of a set of menus for the same title and season, from 1 (e.g. a season's second disc). */
   volume?: number;
+  /** Which side of a double-sided disc this menu is on, e.g. "A", "B", "1", "2". */
+  side?: string;
   ids?: { imdb?: string; tmdb?: string; tvdb?: string; [other: string]: string | undefined };
 }
 

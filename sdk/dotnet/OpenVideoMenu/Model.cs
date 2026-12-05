@@ -95,6 +95,9 @@ public sealed class Title
     /// <summary>Which one of a set of menus for the same title and season, from 1 (e.g. a season's second disc).</summary>
     public int? Volume { get; set; }
 
+    /// <summary>Which side of a double-sided disc this menu is on, e.g. "A", "B", "1", "2".</summary>
+    public string? Side { get; set; }
+
     /// <summary>External ids such as imdb, tmdb, tvdb.</summary>
     public Dictionary<string, string>? Ids { get; set; }
 

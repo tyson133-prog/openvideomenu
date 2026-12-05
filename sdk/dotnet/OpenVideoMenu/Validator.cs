@@ -14,7 +14,7 @@ internal sealed class Validator
     private static readonly Dictionary<string, string[]> KnownKeys = new()
     {
         ["manifest"] = ["format", "version", "title", "source", "media", "menus", "rootMenu", "firstPlay", "fallback", "vars", "actions", "resumePoint", "keys", "counters", "level", "cuePlayback", "$schema"],
-        ["title"] = ["name", "year", "season", "volume", "ids"],
+        ["title"] = ["name", "year", "season", "volume", "side", "ids"],
         ["source"] = ["kind", "generator"],
         ["media"] = ["ref", "segments", "label", "kind", "duration", "chapters", "angles", "angleTracks", "cues", "keys", "prohibits", "prohibitsAt", "holds", "number"],
         ["prohibitWindow"] = ["from", "to", "ops"],
@@ -605,6 +605,11 @@ internal sealed class Validator
         if (t["volume"] is { } volume && !(IsInteger(volume) && volume.GetDouble() >= 1))
         {
             Error("/title/volume", "Must be an integer, 1 or more.");
+        }
+
+        if (t["side"] is { } side && !IsNonEmptyString(side))
+        {
+            Error("/title/side", "Must be a non-empty string.");
         }
 
         if (t["ids"] is { } ids)

@@ -45,9 +45,10 @@ public sealed class DvdManifestOptions
     public int? Year { get; init; }
     public Dictionary<string, string>? Ids { get; init; }
 
-    /// <summary>For a series: the season this disc belongs to (0 is specials), and which disc of it, from 1.</summary>
+    /// <summary>For a series or multi-disc set: the season (0 is specials), which disc of it (from 1), and which side of a double-sided disc (e.g. "A", "B", "1", "2").</summary>
     public int? Season { get; init; }
     public int? Volume { get; init; }
+    public string? Side { get; init; }
 
     /// <summary>The manifest's <c>source.generator</c>.</summary>
     public string Generator { get; init; } = "OpenVideoMenu.Dvd";
